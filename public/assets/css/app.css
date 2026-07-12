@@ -1,0 +1,129 @@
+:root {
+    --app-bg: #F6F7FB;
+    --app-surface: #FFFFFF;
+    --app-primary: #4F46E5;
+    --app-primary-hover: #4338CA;
+    --app-text: #111827;
+    --app-text-muted: #6B7280;
+    --app-border: #E5E7EB;
+    --app-success: #16A34A;
+    --app-danger: #DC2626;
+    --app-warning: #D97706;
+    --app-radius: 14px;
+}
+
+body {
+    background-color: var(--app-bg);
+    color: var(--app-text);
+}
+
+.app-body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-main {
+    flex: 1;
+    max-width: 960px;
+}
+
+.app-navbar {
+    background-color: var(--app-primary);
+    padding: 0.9rem 0;
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .navbar-user {
+    color: #fff;
+    font-weight: 600;
+}
+
+.app-navbar .btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.app-footer {
+    color: var(--app-text-muted);
+}
+
+.auth-body {
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--app-bg) 0%, #eef0fb 100%);
+}
+
+.auth-logo {
+    font-size: 2.5rem;
+    color: var(--app-primary);
+}
+
+.auth-card,
+.app-card {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius);
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+}
+
+.card,
+.form-control,
+.btn,
+.modal-content,
+.alert {
+    border-radius: var(--app-radius);
+}
+
+.form-control:focus,
+.btn:focus-visible,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
+    border-color: var(--app-primary);
+}
+
+.btn-primary {
+    background-color: var(--app-primary);
+    border-color: var(--app-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--app-primary-hover);
+    border-color: var(--app-primary-hover);
+}
+
+.btn-link {
+    color: var(--app-primary);
+    text-decoration: none;
+}
+
+.requests-table thead {
+    background-color: var(--app-bg);
+}
+
+.requests-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--app-text-muted);
+    border-bottom: 1px solid var(--app-border);
+}
+
+.empty-state i {
+    color: var(--app-border);
+}
+
+.alerts-stack .alert:last-child {
+    margin-bottom: 0;
+}
+
+.btn.is-loading {
+    pointer-events: none;
+    opacity: 0.75;
+}
+
+@media (max-width: 575.98px) {
+    .app-main {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}

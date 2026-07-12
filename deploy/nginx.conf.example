@@ -1,0 +1,88 @@
+# Configuração de exemplo do Nginx para o Sistema de Controle de Chamados Internos.
+#
+# Este projeto usa um front controller único (public/index.php) — todo o
+# roteamento é feito pela própria aplicação PHP (app/Presentation/Http/Router.php),
+# não pelo Nginx. A única responsabilidade do Nginx aqui é:
+#   1. Servir arquivos estáticos de public/assets diretamente (mais rápido que via PHP);
+#   2. Redirecionar qualquer outra requisição para public/index.php;
+#   3. Bloquear acesso direto a arquivos sensíveis (.env, .sql, logs, etc.).
+#
+# Instalação (Linux/Ubuntu):
+#   sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/sistema-chamados
+#   sudo ln -s /etc/nginx/sites-available/sistema-chamados /etc/nginx/sites-enabled/
+#   sudo nginx -t && sudo systemctl reload nginx
+#
+# Ajuste os caminhos (root, fastcgi_pass) para o seu ambiente antes de usar.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name sistema-chamados.local;  # troque pelo domínio real, ou deixe "_" para aceitar qualquer host
+
+    # Caminho absoluto até a pasta public/ do projeto (NÃO a raiz do projeto).
+    root /var/www/sistema-chamados/public;
+    index index.php;
+
+    charset utf-8;
+
+    access_log /var/log/nginx/sistema-chamados.access.log;
+    error_log  /var/log/nginx/sistema-chamados.error.log;
+
+    # Tamanho máximo de upload/POST (ajuste se formulários crescerem no futuro)
+    client_max_body_size 10M;
+
+    # Arquivos estáticos: servidos direto pelo Nginx, sem passar pelo PHP.
+    location /assets/ {
+        try_files $uri =404;
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Front controller: qualquer rota que não seja um arquivo estático
+    # existente vai para o public/index.php (que faz o roteamento interno).
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+
+    # Processa arquivos .php via PHP-FPM.
+    location ~ \.php$ {
+        include fastcgi_params;
+
+        # Ajuste o socket/porta do PHP-FPM conforme sua instalação.
+        # Exemplos comuns:
+        #   fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        #   fastcgi_pass 127.0.0.1:9000;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    # Nunca serve os próprios arquivos .php como texto puro fora do bloco acima.
+    location ~ \.php\.(?!$) {
+        deny all;
+    }
+
+    # Bloqueia acesso direto a qualquer arquivo de configuração/sensível,
+    # mesmo que alguém tente acessá-lo diretamente pela URL.
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+
+    location ~* \.(env|sql|log|md|lock|json|xml|yml|yaml)$ {
+        deny all;
+    }
+
+    # A pasta storage/ (logs) nunca deve ser acessível via HTTP.
+    location ^~ /storage/ {
+        deny all;
+    }
+
+    # As pastas de código-fonte (app/, bootstrap/, config/, database/, routes/,
+    # tests/, vendor/) ficam FORA de public/ — o root acima já aponta só para
+    # public/, então elas já são inacessíveis via HTTP por padrão. Este bloco
+    # é uma segunda camada de proteção, caso o root seja configurado errado.
+    location ~ ^/(app|bootstrap|config|database|routes|tests|vendor)/ {
+        deny all;
+    }
+}
