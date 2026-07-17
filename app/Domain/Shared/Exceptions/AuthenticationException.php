@@ -7,7 +7,7 @@ namespace App\Domain\Shared\Exceptions;
 /**
  * Lançada quando a autenticação falha.
  *
- * A mensagem é sempre genérica por design — nunca deve revelar se o
+ * A mensagem é sempre genérica por design nunca deve revelar se o
  * usuário existe, se a senha está incorreta ou qualquer outro detalhe
  * que possa ajudar um atacante a enumerar contas válidas.
  */
